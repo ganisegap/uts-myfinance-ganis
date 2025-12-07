@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catatan Keuangan Pribadi — UTS Front-End</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-grid">
+      <h1>MyFinance</h1>
+      <div class="profile" id="profilePreview">
+        <span id="profileName">[Belum diisi]</span>
+        <small id="profileCurrency">IDR</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <button id="btnShowForm" class="btn">Tambah Transaksi</button>
+      <button id="btnShowProfile" class="btn ghost">Profil</button>
+      <input id="searchInput" type="search" placeholder="Cari / filter kategori..." />
+    </nav>
+  </header>
+
+  <main class="container main-grid">
+    <section class="panel" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">Ringkasan</h2>
+      <div class="summary-cards">
+        <div class="card">
+          <h3>Saldo</h3>
+          <p id="balance">0</p>
+        </div>
+        <div class="card">
+          <h3>Pemasukan (Bln ini)</h3>
+          <p id="incomeTotal">0</p>
+        </div>
+        <div class="card">
+          <h3>Pengeluaran (Bln ini)</h3>
+          <p id="expenseTotal">0</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label>
+          Periode:
+          <select id="periodSelect">
+            <option value="all">Semua</option>
+            <option value="month">Bulan Ini</option>
+          </select>
+        </label>
+        <label>
+          Tipe:
+          <select id="typeFilter">
+            <option value="all">Semua</option>
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="listTitle">
+      <h2 id="listTitle">Daftar Transaksi</h2>
+      <div class="table-wrap">
+        <table id="transactionsTable">
+          <thead>
+            <tr>
+              <th>Tgl</th>
+              <th>Jenis</th>
+              <th>Kategori / Sumber</th>
+              <th>Nominal</th>
+              <th>Metode</th>
+              <th>Catatan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- JS will populate -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc">
+        <p>Total Transaksi: <span id="countTransactions">0</span></p>
+        <p>Rata-Rata Nominal: <span id="avgAmount">0</span></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Form Modal / Sidebar untuk Tambah / Edit -->
+  <aside id="formPanel" class="panel form-panel hidden" aria-hidden="true">
+    <h2 id="formTitle">Tambah Transaksi</h2>
+    <form id="transactionForm">
+      <input type="hidden" id="txId" />
+      <label>
+        Tanggal *
+        <input type="date" id="date" required />
+      </label>
+
+      <label>
+        Tipe *
+        <div class="radio-group">
+          <label><input type="radio" name="type" value="income" checked /> Pemasukan</label>
+          <label><input type="radio" name="type" value="expense" /> Pengeluaran</label>
+        </div>
+      </label>
+
+      <label>
+        Nominal (angka) *
+        <input type="number" id="amount" min="0" step="0.01" required />
+      </label>
+
+      <label>
+        Kategori / Sumber *
+        <select id="category" required>
+          <optgroup label="Pengeluaran">
+            <option value="makanan">Makanan</option>
+            <option value="transportasi">Transportasi</option>
+            <option value="hiburan">Hiburan</option>
+            <option value="hiburan">Kewajiban</option>
+            <option value="lainnya">Keperluan Rumah Tangga</option>
+          </optgroup>
+          <optgroup label="Pemasukan">
+            <option value="gaji">Gaji</option>
+            <option value="hadiah">Training</option>
+            <option value="bonus">Bonus</option>
+            <option value="hadiah">THR</option>
+            <option value="hadiah">DLK</option>
+          </optgroup>
+        </select>
+      </label>
+
+      <label>
+        Metode Pembayaran
+        <select id="method">
+          <option value="cash">Cash</option>
+          <option value="transfer">Transfer</option>
+          <option value="debit">Debit</option>
+          <option value="ewallet">E-wallet</option>
+          <option value="qris">Qris</option>
+          <option value="kredit">Kartu Kredit</option>
+        </select>
+      </label>
+
+      <label>
+        Catatan (opsional)
+        <textarea id="note" rows="2" placeholder="Catatan tambahan..."></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Simpan</button>
+        <button type="button" id="btnCancel" class="btn ghost">Batal</button>
+      </div>
+
+      <div id="formFeedback" class="feedback"></div>
+    </form>
+  </aside>
+
+  <!-- Profile Modal -->
+  <aside id="profilePanel" class="panel form-panel hidden" aria-hidden="true">
+    <h2>Profil Pengguna</h2>
+    <form id="profileForm">
+      <label>
+        Nama
+        <input type="text" id="userName" placeholder="Nama lengkap" required />
+      </label>
+      <label>
+        Email / HP
+        <input type="text" id="userContact" placeholder="email@example.com / 0812..." />
+      </label>
+      <label>
+        Mata Uang
+        <select id="currency">
+          <option value="IDR">IDR</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+        </select>
+      </label>
+      <label>
+        Tema
+        <select id="theme">
+          <option value="light">Terang</option>
+          <option value="dark">Gelap</option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Simpan Profil</button>
+        <button type="button" id="btnCloseProfile" class="btn ghost">Tutup</button>
+      </div>
+
+      <div id="profileFeedback" class="feedback"></div>
+    </form>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>UTS Pemrograman Front-End — Aplikasi Catatan Keuangan Pribadi</small>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
